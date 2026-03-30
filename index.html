@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — La Matrice d'Eisenhower</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D1117;--bg2:#161B22;--bg3:#1C2333;--bg3h:#243044;--accent:#E8913A;--accentD:#C5762B;--accentG:rgba(232,145,58,0.12);--teal:#1A8A7D;--tealG:rgba(26,138,125,0.12);--txt:#E6EDF3;--txt2:#8B949E;--txt3:#5C6975;--ok:#34D399;--okBg:rgba(52,211,153,0.10);--ko:#F87171;--koBg:rgba(248,113,113,0.10);--warn:#FBBF24;--warnBg:rgba(251,191,36,0.10);--brd:rgba(255,255,255,0.06);--r:14px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px;position:relative;z-index:1}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;border-radius:var(--r);overflow:hidden}
+.hero img{width:100%;height:220px;object-fit:cover;border-radius:var(--r);display:block}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.hero img{height:180px}}
+
+.hdr{text-align:center;padding:16px 0 28px}
+.badge{display:inline-block;background:var(--accentG);border:1px solid rgba(232,145,58,0.22);padding:5px 16px;border-radius:50px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.hdr h1{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,4.5vw,2.8rem);font-weight:800;line-height:1.15;margin-bottom:10px;background:linear-gradient(135deg,var(--txt) 0%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr p{color:var(--txt2);font-size:14.5px;max-width:580px;margin:0 auto;line-height:1.6}
+
+.screen{display:none}.screen.active{display:block;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);padding:32px}
+.card.sm{max-width:480px;margin:0 auto}
+.card h2{font-family:'Playfair Display',serif;font-size:21px;margin-bottom:5px}
+.card .sub{color:var(--txt2);font-size:13px;margin-bottom:22px}
+
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bottom:5px}
+.fg input{width:100%;padding:11px 14px;background:var(--bg);border:1px solid var(--brd);border-radius:10px;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border .2s,box-shadow .2s}
+.fg input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentG)}
+.fg input::placeholder{color:var(--txt3)}
+.err{color:var(--ko);font-size:12px;margin-top:4px;display:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 28px;background:linear-gradient(135deg,var(--accent),var(--accentD));color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .2s;width:100%;margin-top:6px}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 20px rgba(232,145,58,0.25)}
+.btn:active{transform:translateY(0)}
+.btn-sm{width:auto;padding:10px 22px;font-size:13px}
+.btn-ghost{background:transparent;border:1.5px solid var(--accent);color:var(--accent)}.btn-ghost:hover{background:var(--accentG)}
+
+/* PROGRESS */
+.prog{margin-bottom:22px}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.prog-top .cnt{font-weight:700;font-size:13px;color:var(--accent)}
+.prog-top .phase{font-size:10.5px;color:var(--txt3);background:var(--accentG);padding:3px 10px;border-radius:20px;font-weight:600}
+.prog-bar{height:4px;background:var(--bg2);border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:10px;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+
+/* QCM */
+.card h3{font-size:16.5px;font-weight:600;line-height:1.55;margin-bottom:20px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:13px 15px;background:var(--bg2);border:1.5px solid var(--brd);border-radius:11px;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:14px;text-align:left;cursor:pointer;transition:all .2s;line-height:1.4}
+.opt:hover:not(.dis){background:var(--bg3h);border-color:rgba(232,145,58,0.25)}
+.opt .lt{flex-shrink:0;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;background:rgba(255,255,255,0.05);color:var(--txt2);transition:all .2s}
+.opt:hover:not(.dis) .lt{background:var(--accentG);color:var(--accent)}
+.opt.ok{border-color:var(--ok);background:var(--okBg)}.opt.ok .lt{background:var(--ok);color:var(--bg)}
+.opt.ko{border-color:var(--ko);background:var(--koBg)}.opt.ko .lt{background:var(--ko);color:var(--bg)}
+.opt.dis{cursor:default;opacity:.5}.opt.ok.dis,.opt.ko.dis{opacity:1}
+
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5;display:none}
+.fb.show{display:block;animation:fadeUp .3s ease}
+.fb.fb-ok{background:var(--okBg);border:1px solid rgba(52,211,153,0.18);color:var(--ok)}
+.fb.fb-ko{background:var(--koBg);border:1px solid rgba(248,113,113,0.18);color:var(--ko)}
+
+.nxt{display:none;margin-top:16px}.nxt.show{display:inline-flex}
+
+/* MATRIX EXERCISE */
+.mx-task{background:var(--accentG);border:1px solid rgba(232,145,58,0.25);border-radius:10px;padding:14px 18px;margin-bottom:18px;font-size:15px;font-weight:600;text-align:center;color:var(--accent);line-height:1.4}
+.mx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mx-cell{border-radius:10px;padding:18px 14px;text-align:center;cursor:pointer;transition:all .25s;border:2px solid transparent;min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.mx-cell:hover:not(.dis){transform:scale(1.02);filter:brightness(1.15)}
+.mx-cell .mx-label{font-weight:700;font-size:13px;letter-spacing:.3px}.mx-cell .mx-action{font-size:11.5px;opacity:.8}
+.mx-cell.q1{background:rgba(232,93,74,0.12);color:#F87171;border-color:rgba(232,93,74,0.15)}
+.mx-cell.q2{background:rgba(59,107,219,0.12);color:#6B9BF7;border-color:rgba(59,107,219,0.15)}
+.mx-cell.q3{background:rgba(232,145,58,0.12);color:#E8913A;border-color:rgba(232,145,58,0.15)}
+.mx-cell.q4{background:rgba(140,140,140,0.10);color:#999;border-color:rgba(140,140,140,0.12)}
+.mx-cell.sel-ok{border-color:var(--ok)!important;box-shadow:0 0 0 3px var(--okBg)}.mx-cell.sel-ko{border-color:var(--ko)!important;box-shadow:0 0 0 3px var(--koBg)}
+.mx-cell.dis{cursor:default;opacity:.6}.mx-cell.sel-ok.dis,.mx-cell.sel-ko.dis{opacity:1}
+.mx-cell.correct-highlight{border-color:var(--ok)!important;opacity:1!important;box-shadow:0 0 0 2px var(--okBg)}
+
+/* BATCH EXERCISE — DRAG & DROP MATRIX */
+.dnd-tasks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;min-height:50px}
+.dnd-task{padding:10px 14px;background:var(--bg2);border:1.5px solid var(--brd);border-radius:10px;font-size:13px;font-weight:600;cursor:grab;transition:all .2s;line-height:1.35;user-select:none;-webkit-user-select:none}
+.dnd-task:active{cursor:grabbing}
+.dnd-task.placed{opacity:.35;cursor:default;pointer-events:none}
+.dnd-task.selected{border-color:var(--accent);background:var(--accentG);box-shadow:0 0 0 2px var(--accentG)}
+.dnd-task.dis{cursor:default;pointer-events:none}
+.dnd-hint{font-size:12px;color:var(--txt3);text-align:center;margin-bottom:14px;font-style:italic}
+.dnd-matrix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.dnd-zone{border-radius:12px;padding:12px;min-height:110px;transition:all .2s;border:2px dashed transparent;display:flex;flex-direction:column;gap:6px}
+.dnd-zone.z0{background:rgba(232,93,74,0.08);border-color:rgba(232,93,74,0.18)}
+.dnd-zone.z1{background:rgba(59,107,219,0.08);border-color:rgba(59,107,219,0.18)}
+.dnd-zone.z2{background:rgba(232,145,58,0.08);border-color:rgba(232,145,58,0.18)}
+.dnd-zone.z3{background:rgba(140,140,140,0.06);border-color:rgba(140,140,140,0.15)}
+.dnd-zone:hover:not(.dis){filter:brightness(1.15)}
+.dnd-zone .zone-hdr{font-size:11px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;margin-bottom:2px}
+.dnd-zone.z0 .zone-hdr{color:#F87171}.dnd-zone.z1 .zone-hdr{color:#6B9BF7}
+.dnd-zone.z2 .zone-hdr{color:#E8913A}.dnd-zone.z3 .zone-hdr{color:#999}
+.dnd-zone .zone-action{font-size:10.5px;color:var(--txt3);margin-bottom:4px}
+.dnd-zone .zone-items{display:flex;flex-direction:column;gap:4px}
+.dnd-chip{padding:6px 10px;border-radius:7px;font-size:11.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer}
+.dnd-chip .chip-x{font-size:14px;opacity:.6;cursor:pointer;line-height:1}
+.dnd-chip .chip-x:hover{opacity:1}
+.dnd-zone.z0 .dnd-chip{background:rgba(232,93,74,0.15);color:#F87171}
+.dnd-zone.z1 .dnd-chip{background:rgba(59,107,219,0.15);color:#6B9BF7}
+.dnd-zone.z2 .dnd-chip{background:rgba(232,145,58,0.15);color:#E8913A}
+.dnd-zone.z3 .dnd-chip{background:rgba(140,140,140,0.12);color:#bbb}
+.dnd-chip.chip-ok{outline:2px solid var(--ok)}.dnd-chip.chip-ko{outline:2px solid var(--ko);text-decoration:line-through;opacity:.7}
+.dnd-zone.dis{cursor:default;pointer-events:none}
+
+/* RESULTS */
+.res-card{text-align:center}
+.ring-c{position:relative;width:170px;height:170px;margin:0 auto 22px}
+.ring-c svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--bg2);stroke-width:10}.ring-fg{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.34,1.56,.64,1)}
+.ring-txt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-txt .num{font-family:'Playfair Display',serif;font-size:38px;font-weight:800;color:var(--accent)}.ring-txt .lbl{font-size:12px;color:var(--txt2)}
+.res-card h2{font-family:'Playfair Display',serif;font-size:23px;margin-bottom:8px}
+.res-card .rs{color:var(--txt2);font-size:14px;margin-bottom:24px}
+
+.analysis{background:var(--bg2);border-radius:12px;padding:20px;margin-bottom:24px;text-align:left}
+.analysis h3{font-family:'Playfair Display',serif;font-size:17px;margin-bottom:14px;color:var(--accent)}
+.analysis .a-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;font-size:13.5px;line-height:1.5}
+.analysis .a-icon{flex-shrink:0;font-size:18px;margin-top:1px}
+.analysis .a-title{font-weight:700;color:var(--txt);margin-bottom:2px}
+.analysis .a-desc{color:var(--txt2)}
+
+.res-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.dash{margin-top:16px;display:none}
+.dash h3{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:16px}
+.dtbl{width:100%;border-collapse:collapse;font-size:12px}
+.dtbl th{text-align:left;padding:8px;background:var(--bg2);color:var(--txt2);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+.dtbl th:first-child{border-radius:7px 0 0 7px}.dtbl th:last-child{border-radius:0 7px 7px 0}
+.dtbl td{padding:8px;border-bottom:1px solid var(--brd)}.dtbl tr:last-child td{border-bottom:none}
+.t-ok{color:var(--ok);font-weight:600}.t-ko{color:var(--ko);font-weight:600}
+
+.sts{margin-top:14px;padding:10px 12px;border-radius:10px;font-size:12px;text-align:center;display:none}
+.sts.show{display:block}
+.sts.s-ok{background:var(--okBg);color:var(--ok);border:1px solid rgba(52,211,153,0.18)}
+.sts.s-ko{background:var(--koBg);color:var(--ko);border:1px solid rgba(248,113,113,0.18)}
+.sts.s-p{background:var(--accentG);color:var(--accent);border:1px solid rgba(232,145,58,0.12)}
+
+.foot{text-align:center;padding:32px 0 18px;font-size:11px;color:var(--txt3)}
+@media(max-width:600px){.card{padding:20px 16px}.wrap{padding:12px 10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div id="s-intro" class="screen active">
+        <div class="hero">
+            <img src="eisenhower-photo.jpg" alt="Dwight D. Eisenhower">
+            <img src="eisenhower-matrix.jpg" alt="La Matrice d'Eisenhower">
+        </div>
+        <div class="hdr">
+            <div class="badge">Atrium Insertion — Gestion du temps</div>
+            <h1>La Matrice d'Eisenhower</h1>
+            <p>25 questions de difficulté croissante : des principes fondamentaux aux exercices de répartition dans la matrice.</p>
+        </div>
+        <div class="card sm">
+            <h2>Identification</h2>
+            <p class="sub">Renseignez votre identité pour commencer.</p>
+            <div class="fg"><label for="nom">Nom</label><input type="text" id="nom" placeholder="Votre nom de famille"><div class="err" id="e-nom">Veuillez saisir votre nom.</div></div>
+            <div class="fg"><label for="prenom">Prénom</label><input type="text" id="prenom" placeholder="Votre prénom"><div class="err" id="e-pre">Veuillez saisir votre prénom.</div></div>
+            <button class="btn" onclick="startQuiz()">Commencer le quiz →</button>
+        </div>
+    </div>
+
+    <div id="s-quiz" class="screen">
+        <div class="prog">
+            <div class="prog-top"><span class="cnt" id="qcnt"></span><span class="phase" id="qphase"></span></div>
+            <div class="prog-bar"><div class="prog-fill" id="pfill"></div></div>
+        </div>
+        <div class="card" id="qcard"></div>
+    </div>
+
+    <div id="s-res" class="screen">
+        <div class="card res-card">
+            <div class="ring-c">
+                <svg width="170" height="170" viewBox="0 0 170 170"><circle class="ring-bg" cx="85" cy="85" r="74"/><circle class="ring-fg" id="ring" cx="85" cy="85" r="74" stroke-dasharray="465" stroke-dashoffset="465"/></svg>
+                <div class="ring-txt"><div class="num" id="snum">0</div><div class="lbl" id="slbl">sur 25</div></div>
+            </div>
+            <h2 id="rtitle"></h2>
+            <p class="rs" id="rsub"></p>
+            <div class="analysis" id="analysis"></div>
+            <div class="res-acts">
+                <button class="btn btn-sm" id="btn-send" onclick="sendEmail()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    Envoyer les résultats au formateur
+                </button>
+                <button class="btn btn-sm btn-ghost" onclick="toggleDash()">Détail des réponses</button>
+                <button class="btn btn-sm btn-ghost" onclick="restart()">Recommencer</button>
+            </div>
+        </div>
+        <div class="card dash" id="dash">
+            <h3>Détail question par question</h3>
+            <div style="overflow-x:auto"><table class="dtbl"><thead><tr><th>#</th><th>Question</th><th>Résultat</th></tr></thead><tbody id="dtbody"></tbody></table></div>
+            <div class="sts" id="sts"></div>
+        </div>
+    </div>
+</div>
+<div class="foot">Module Gestion du Temps — La Matrice d'Eisenhower — Atrium Insertion 2026</div>
+
+<form id="hform" action="https://formsubmit.co/r.fabbri@fjt-tarbes.fr" method="POST" style="display:none" target="hifr">
+    <input type="hidden" name="_subject" id="f-subject">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_template" value="table">
+    <input name="01 — Stagiaire" id="f-stag">
+    <input name="02 — Date" id="f-date">
+    <input name="03 — Score global" id="f-score">
+    <textarea name="04 — Résultats par section" id="f-sec"></textarea>
+    <textarea name="05 — Analyse personnalisée" id="f-ana"></textarea>
+    <textarea name="06 — Détail des réponses" id="f-det"></textarea>
+</form>
+<iframe name="hifr" style="display:none"></iframe>
+
+<script>
+const PHASES = {
+    P1: {name:"Comprendre les principes", range:[0,6]},
+    P2: {name:"Classer des tâches", range:[7,13]},
+    P3: {name:"Positionner dans la matrice", range:[14,19]},
+    P4: {name:"Répartir des séries de tâches", range:[20,24]}
+};
+
+// type: "qcm" or "matrix"
+const QS = [
+// ━━━━━━━━ PHASE 1 : Comprendre les principes (Q1-7) ━━━━━━━━
+{
+    type:"qcm", q:"Qui a créé la matrice de décision qui porte son nom et qui fut le 34ᵉ président des États-Unis ?",
+    o:["Steve Jobs","Dwight David Eisenhower","Elon Musk","Stephen Covey"],
+    c:1, phase:"P1",
+    fb:"Dwight D. Eisenhower, 34ᵉ président des États-Unis (1953-1961), a créé cette matrice de décision. Elle a été popularisée par Stephen Covey en 1989."
+},
+{
+    type:"qcm", q:"La matrice d'Eisenhower classe les tâches selon deux critères. Lesquels ?",
+    o:["Le coût et la durée","Le niveau de difficulté et le plaisir","L'urgence et l'importance","Le personnel et le professionnel"],
+    c:2, phase:"P1",
+    fb:"La matrice utilise deux axes : l'urgence (doit-on agir immédiatement ?) et l'importance (cette tâche contribue-t-elle à nos objectifs ?)."
+},
+{
+    type:"qcm", q:"Qu'est-ce qu'une tâche « urgente » ?",
+    o:["Une tâche qui doit être traitée immédiatement","Une tâche qui contribue à nos objectifs à long terme","Une tâche qui peut attendre la semaine prochaine","Une tâche facile à réaliser"],
+    c:0, phase:"P1",
+    fb:"Une tâche urgente exige une réaction immédiate. On est en mode réactif lorsqu'on traite ce type de tâche."
+},
+{
+    type:"qcm", q:"Qu'est-ce qu'une tâche « importante » ?",
+    o:["Une tâche demandée par un collègue","Une tâche qui prend beaucoup de temps","Une tâche qui doit être faite tout de suite","Une tâche qui contribue à nos objectifs à long terme"],
+    c:3, phase:"P1",
+    fb:"Une tâche importante nous aide à accomplir nos objectifs à long terme. On l'aborde de manière stratégique, en mode actif."
+},
+{
+    type:"qcm", q:"Que faut-il faire d'une tâche urgente ET importante (Quadrant 1) ?",
+    o:["La supprimer","La déléguer à quelqu'un","La faire immédiatement soi-même","La planifier pour la semaine prochaine"],
+    c:2, phase:"P1",
+    fb:"Les tâches du Quadrant 1 (urgentes + importantes) doivent être traitées immédiatement et en priorité."
+},
+{
+    type:"qcm", q:"Que faut-il faire d'une tâche importante mais PAS urgente (Quadrant 2) ?",
+    o:["La planifier et y consacrer du temps régulièrement","La supprimer de sa liste","La faire immédiatement","La déléguer à un collègue"],
+    c:0, phase:"P1",
+    fb:"Les tâches du Quadrant 2 sont les plus stratégiques : sport, formation, planification. Il faut les planifier pour ne pas les négliger."
+},
+{
+    type:"qcm", q:"Selon Eisenhower, sur quel quadrant devrait-on investir le plus de temps possible ?",
+    o:["Quadrant 1 (urgent + important)","Quadrant 3 (urgent, pas important)","Quadrant 4 (ni urgent, ni important)","Quadrant 2 (important, pas urgent)"],
+    c:3, phase:"P1",
+    fb:"Le Quadrant 2 est le plus stratégique : ce sont les tâches qui contribuent à notre épanouissement et notre réussite à long terme."
+},
+
+// ━━━━━━━━ PHASE 2 : Classer des tâches (Q8-14) ━━━━━━━━
+{
+    type:"qcm", q:"Dans quel quadrant classez-vous : « Répondre à l'appel de votre chef qui demande un document pour dans 1 heure » ?",
+    o:["Q2 — Important, pas urgent","Q1 — Urgent et important","Q3 — Urgent, pas important","Q4 — Ni urgent, ni important"],
+    c:1, phase:"P2",
+    fb:"C'est une demande de votre hiérarchie, à la fois urgente (dans 1h) et importante (liée à votre travail) → Quadrant 1."
+},
+{
+    type:"qcm", q:"Dans quel quadrant classez-vous : « Faire du sport régulièrement pour rester en forme » ?",
+    o:["Q1 — Urgent et important","Q4 — Ni urgent, ni important","Q3 — Urgent, pas important","Q2 — Important, pas urgent"],
+    c:3, phase:"P2",
+    fb:"Le sport contribue à notre santé (important) mais n'a pas de date limite immédiate (pas urgent) → Quadrant 2. C'est le type de tâche qu'on néglige souvent."
+},
+{
+    type:"qcm", q:"Dans quel quadrant classez-vous : « Un ami vous demande par SMS si vous pouvez l'aider à déménager samedi » ?",
+    o:["Q3 — Urgent, pas important pour vos objectifs","Q1 — Urgent et important","Q2 — Important, pas urgent","Q4 — Ni urgent, ni important"],
+    c:0, phase:"P2",
+    fb:"Cette demande nécessite une réponse rapide (urgent) mais ne contribue pas à vos objectifs personnels (pas important pour vous) → Quadrant 3. À déléguer ou négocier."
+},
+{
+    type:"qcm", q:"Dans quel quadrant classez-vous : « Regarder des vidéos sur YouTube pendant 2 heures » ?",
+    o:["Q1 — Urgent et important","Q2 — Important, pas urgent","Q3 — Urgent, pas important","Q4 — Ni urgent, ni important"],
+    c:3, phase:"P2",
+    fb:"Scroller YouTube n'est ni urgent ni important pour vos objectifs → Quadrant 4. À limiter (environ 5% du temps éveillé selon les études)."
+},
+{
+    type:"qcm", q:"Dans quel quadrant classez-vous : « Préparer un entretien d'embauche prévu dans 3 semaines » ?",
+    o:["Q3 — Urgent, pas important","Q4 — Ni urgent, ni important","Q2 — Important, pas urgent","Q1 — Urgent et important"],
+    c:2, phase:"P2",
+    fb:"L'entretien est crucial (important) mais dans 3 semaines (pas urgent maintenant) → Quadrant 2. À planifier pour ne pas que ça devienne Q1 au dernier moment !"
+},
+{
+    type:"qcm", q:"Dans quel quadrant classez-vous : « Votre enfant est malade, vous devez l'emmener chez le médecin » ?",
+    o:["Q1 — Urgent et important","Q2 — Important, pas urgent","Q4 — Ni urgent, ni important","Q3 — Urgent, pas important"],
+    c:0, phase:"P2",
+    fb:"La santé de votre enfant est à la fois urgente et importante → Quadrant 1. C'est une priorité absolue."
+},
+{
+    type:"qcm", q:"Une tâche « urgente et importante » est souvent le résultat de :",
+    o:["Trop de sport","Un coup de chance","Une mauvaise planification","Trop de repos"],
+    c:2, phase:"P2",
+    fb:"Beaucoup de tâches urgentes et importantes résultent d'une mauvaise planification : si on avait commencé plus tôt, elles seraient restées dans le quadrant « important, pas urgent »."
+},
+
+// ━━━━━━━━ PHASE 3 : Positionner dans la matrice (Q15-20) ━━━━━━━━
+{
+    type:"matrix", q:"Positionnez cette tâche dans la matrice :",
+    task:"Votre voisin vous demande maintenant de l'aider à porter ses courses jusqu'à son appartement",
+    c:2, phase:"P3",
+    fb:"La demande est immédiate (urgent) mais ne concerne pas vos propres objectifs (pas important pour vous) → Urgent mais pas important : À déléguer."
+},
+{
+    type:"matrix", q:"Positionnez cette tâche dans la matrice :",
+    task:"Regarder une série sur Netflix ce soir après le travail",
+    c:3, phase:"P3",
+    fb:"Ce n'est ni urgent ni important pour vos objectifs → Ni urgent ni important : À supprimer ou limiter."
+},
+{
+    type:"matrix", q:"Positionnez cette tâche dans la matrice :",
+    task:"Votre enfant a de la fièvre, il faut l'emmener chez le médecin aujourd'hui",
+    c:0, phase:"P3",
+    fb:"La santé de votre enfant nécessite une action immédiate et c'est essentiel → Important et urgent : À faire immédiatement."
+},
+{
+    type:"matrix", q:"Positionnez cette tâche dans la matrice :",
+    task:"Mettre de l'argent de côté chaque mois pour constituer une épargne",
+    c:1, phase:"P3",
+    fb:"Épargner contribue à vos objectifs à long terme (important) sans urgence immédiate → Important mais pas urgent : À planifier."
+},
+{
+    type:"matrix", q:"Positionnez cette tâche dans la matrice :",
+    task:"Faire défiler le fil d'actualité des réseaux sociaux pendant 1 heure",
+    c:3, phase:"P3",
+    fb:"Scroller les réseaux n'est ni urgent ni important → Ni urgent ni important : À limiter (environ 5% du temps éveillé)."
+},
+{
+    type:"matrix", q:"Positionnez cette tâche dans la matrice :",
+    task:"Payer une facture d'électricité dont la date limite est demain",
+    c:0, phase:"P3",
+    fb:"La facture est due demain (urgent) et ne pas la payer a des conséquences financières (important) → Important et urgent : À faire immédiatement."
+},
+
+// ━━━━━━━━ PHASE 4 : Répartir des séries de tâches (Q21-25) ━━━━━━━━
+{
+    type:"batch", q:"Répartissez ces 4 tâches dans les bons quadrants de la matrice :", phase:"P4",
+    tasks:[
+        {text:"Un voisin sonne à votre porte pour vous demander du sel", correct:2},
+        {text:"Aller chercher votre enfant à l'école (il est 16h25, l'école ferme à 16h30)", correct:0},
+        {text:"Ranger votre placard ce week-end", correct:3},
+        {text:"Prendre rendez-vous chez le médecin pour un bilan de santé annuel", correct:1}
+    ]
+},
+{
+    type:"batch", q:"Répartissez ces 4 tâches dans les bons quadrants de la matrice :", phase:"P4",
+    tasks:[
+        {text:"Suivre une formation en informatique pour progresser", correct:1},
+        {text:"Regarder les actualités sur son téléphone entre deux tâches", correct:3},
+        {text:"Préparer la réunion de demain matin avec le directeur", correct:0},
+        {text:"Un collègue vous demande d'aller lui chercher un café maintenant", correct:2}
+    ]
+},
+{
+    type:"batch", q:"Répartissez ces 4 tâches dans les bons quadrants de la matrice :", phase:"P4",
+    tasks:[
+        {text:"Répondre à un email publicitaire reçu ce matin", correct:3},
+        {text:"Votre employeur appelle : fuite d'eau urgente sur le lieu de travail", correct:0},
+        {text:"Un ami vous appelle pour organiser une sortie ce soir", correct:2},
+        {text:"Lire un livre pour améliorer son niveau de français", correct:1}
+    ]
+},
+{
+    type:"batch", q:"Répartissez ces 4 tâches dans les bons quadrants de la matrice :", phase:"P4",
+    tasks:[
+        {text:"Mettre à jour son CV pour préparer sa recherche d'emploi", correct:1},
+        {text:"Un collègue demande de l'aide pour déplacer un meuble maintenant", correct:2},
+        {text:"Finir un rapport à rendre aujourd'hui avant 17h", correct:0},
+        {text:"Trier les spams et publicités de sa boîte email", correct:3}
+    ]
+},
+{
+    type:"batch", q:"Répartissez ces 4 tâches dans les bons quadrants de la matrice :", phase:"P4",
+    tasks:[
+        {text:"Faire du sport 3 fois par semaine pour rester en forme", correct:1},
+        {text:"Payer le loyer dont la date limite est demain", correct:0},
+        {text:"Scroller Instagram pendant la pause déjeuner", correct:3},
+        {text:"Répondre au SMS d'un ami qui demande si vous êtes libre samedi", correct:2}
+    ]
+}
+];
+
+const TOTAL=QS.length;
+const MX_LABELS=["Important et urgent","Important mais pas urgent","Urgent mais pas important","Ni urgent ni important"];
+const MX_ACTIONS=["À faire immédiatement","À planifier","À déléguer","À supprimer"];
+const MX_CLS=["q1","q2","q3","q4"];
+const LT=['A','B','C','D'];
+
+let user={nom:'',prenom:''}, cur=0, ans=[], locked=false;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+
+function startQuiz(){
+    const n=document.getElementById('nom').value.trim(),p=document.getElementById('prenom').value.trim();
+    document.getElementById('e-nom').style.display=n?'none':'block';
+    document.getElementById('e-pre').style.display=p?'none':'block';
+    if(!n||!p)return;
+    user={nom:n,prenom:p};ans=new Array(TOTAL).fill(null);cur=0;locked=false;
+    show('s-quiz');renderQ();
+}
+
+function getPhase(i){for(const[k,v] of Object.entries(PHASES)){if(i>=v.range[0]&&i<=v.range[1])return{key:k,...v}}return{key:"P1",...PHASES.P1}}
+
+function renderQ(){
+    const q=QS[cur],ph=getPhase(cur);
+    document.getElementById('qcnt').textContent=`Question ${cur+1} / ${TOTAL}`;
+    document.getElementById('qphase').textContent=ph.name;
+    document.getElementById('pfill').style.width=`${((cur+1)/TOTAL)*100}%`;
+    locked=false;
+
+    const card=document.getElementById('qcard');
+    if(q.type==='qcm') renderQCM(card,q);
+    else if(q.type==='matrix') renderMatrix(card,q);
+    else renderBatch(card,q);
+}
+
+function renderQCM(card,q){
+    let html=`<h3>${q.q}</h3><div class="opts" id="opts">`;
+    q.o.forEach((o,i)=>{html+=`<button class="opt" onclick="pickQCM(${i})"><span class="lt">${LT[i]}</span><span>${o}</span></button>`});
+    html+=`</div><div class="fb" id="fb"></div><button class="btn btn-sm nxt" id="nxt" onclick="nextQ()">Question suivante →</button>`;
+    card.innerHTML=html;
+}
+
+function renderMatrix(card,q){
+    let html=`<h3>${q.q}</h3>`;
+    html+=`<div class="mx-task">« ${q.task} »</div>`;
+    html+=`<div class="mx-grid">`;
+    for(let i=0;i<4;i++){
+        html+=`<div class="mx-cell ${MX_CLS[i]}" onclick="pickMatrix(${i})" id="mx${i}"><div class="mx-label">${MX_LABELS[i]}</div><div class="mx-action">${MX_ACTIONS[i]}</div></div>`;
+    }
+    html+=`</div><div class="fb" id="fb"></div><button class="btn btn-sm nxt" id="nxt" onclick="nextQ()">Question suivante →</button>`;
+    card.innerHTML=html;
+}
+
+// DRAG & DROP MATRIX exercise
+let dndState = { selectedTask: null, placements: {} };
+
+function renderBatch(card, q) {
+    dndState = { selectedTask: null, placements: {} };
+    let html = `<h3>${q.q}</h3>`;
+    html += `<div class="dnd-hint">👆 Cliquez sur une tâche, puis cliquez sur le quadrant de la matrice où vous souhaitez la placer.</div>`;
+    html += `<div class="dnd-tasks" id="dnd-tasks">`;
+    q.tasks.forEach((t, i) => {
+        html += `<div class="dnd-task" id="dtask${i}" onclick="selectTask(${i})">${i+1}. ${t.text}</div>`;
+    });
+    html += `</div>`;
+    html += `<div class="dnd-matrix" id="dnd-matrix">`;
+    const zoneLabels = ["Important et urgent", "Important mais pas urgent", "Urgent mais pas important", "Ni urgent ni important"];
+    const zoneActions = ["À faire immédiatement", "À planifier", "À déléguer", "À supprimer"];
+    for (let z = 0; z < 4; z++) {
+        html += `<div class="dnd-zone z${z}" id="dzone${z}" onclick="placeInZone(${z})">`;
+        html += `<div class="zone-hdr">${zoneLabels[z]}</div>`;
+        html += `<div class="zone-action">${zoneActions[z]}</div>`;
+        html += `<div class="zone-items" id="zitems${z}"></div>`;
+        html += `</div>`;
+    }
+    html += `</div>`;
+    html += `<button class="btn btn-sm" id="bval" onclick="validateBatch()" style="margin-top:8px">Valider mes réponses ✓</button>`;
+    html += `<div class="fb" id="fb"></div>`;
+    html += `<button class="btn btn-sm nxt" id="nxt" onclick="nextQ()">Question suivante →</button>`;
+    card.innerHTML = html;
+}
+
+function selectTask(i) {
+    if (locked) return;
+    // If already placed, ignore
+    if (document.getElementById('dtask' + i).classList.contains('placed')) return;
+    // Deselect previous
+    document.querySelectorAll('.dnd-task').forEach(t => t.classList.remove('selected'));
+    dndState.selectedTask = i;
+    document.getElementById('dtask' + i).classList.add('selected');
+}
+
+function placeInZone(z) {
+    if (locked || dndState.selectedTask === null) return;
+    const taskIdx = dndState.selectedTask;
+    const q = QS[cur];
+
+    // Remove from previous zone if already placed elsewhere
+    if (dndState.placements[taskIdx] !== undefined) {
+        const oldChip = document.getElementById('chip' + taskIdx);
+        if (oldChip) oldChip.remove();
+        document.getElementById('dtask' + taskIdx).classList.remove('placed');
+    }
+
+    // Place task in zone
+    dndState.placements[taskIdx] = z;
+    const zoneItems = document.getElementById('zitems' + z);
+    const chip = document.createElement('div');
+    chip.className = 'dnd-chip';
+    chip.id = 'chip' + taskIdx;
+    chip.innerHTML = `<span>${taskIdx+1}. ${q.tasks[taskIdx].text}</span><span class="chip-x" onclick="event.stopPropagation();removeChip(${taskIdx})">✕</span>`;
+    zoneItems.appendChild(chip);
+
+    // Mark task as placed
+    document.getElementById('dtask' + taskIdx).classList.add('placed');
+    document.getElementById('dtask' + taskIdx).classList.remove('selected');
+    dndState.selectedTask = null;
+}
+
+function removeChip(taskIdx) {
+    if (locked) return;
+    const chip = document.getElementById('chip' + taskIdx);
+    if (chip) chip.remove();
+    delete dndState.placements[taskIdx];
+    document.getElementById('dtask' + taskIdx).classList.remove('placed');
+}
+
+function validateBatch() {
+    const q = QS[cur];
+    if (Object.keys(dndState.placements).length < q.tasks.length) {
+        const fb = document.getElementById('fb');
+        fb.className = 'fb fb-ko show';
+        fb.innerHTML = '<strong>⚠️</strong> Placez toutes les tâches dans la matrice avant de valider.';
+        return;
+    }
+    locked = true;
+    document.getElementById('bval').style.display = 'none';
+    document.querySelectorAll('.dnd-task').forEach(t => t.classList.add('dis'));
+    document.querySelectorAll('.dnd-zone').forEach(z => z.classList.add('dis'));
+    document.querySelectorAll('.chip-x').forEach(x => x.style.display = 'none');
+
+    let correct = 0;
+    q.tasks.forEach((t, i) => {
+        const chip = document.getElementById('chip' + i);
+        if (dndState.placements[i] === t.correct) {
+            chip.classList.add('chip-ok');
+            correct++;
+        } else {
+            chip.classList.add('chip-ko');
+            // Show where it should have been
+            const correctZone = document.getElementById('zitems' + t.correct);
+            const hint = document.createElement('div');
+            hint.className = 'dnd-chip chip-ok';
+            hint.style.opacity = '.6';
+            hint.style.fontSize = '10.5px';
+            hint.innerHTML = `<span>↳ ${i+1}. ${t.text}</span>`;
+            correctZone.appendChild(hint);
+        }
+    });
+
+    ans[cur] = correct / q.tasks.length;
+
+    const fb = document.getElementById('fb');
+    if (correct === q.tasks.length) {
+        fb.className = 'fb fb-ok show';
+        fb.innerHTML = `<strong>✓ Parfait !</strong> Les ${q.tasks.length} tâches sont correctement placées dans la matrice.`;
+    } else {
+        fb.className = 'fb fb-ko show';
+        fb.innerHTML = `<strong>${correct}/${q.tasks.length} correct${correct > 1 ? 's' : ''}.</strong> Les tâches mal placées sont barrées. La bonne position est indiquée en vert.`;
+    }
+
+    const nx = document.getElementById('nxt');
+    nx.className = 'btn btn-sm nxt show';
+    nx.textContent = cur === TOTAL - 1 ? 'Voir mes résultats →' : 'Question suivante →';
+}
+
+function pickQCM(i){
+    if(locked)return;locked=true;ans[cur]=i;const q=QS[cur];
+    document.querySelectorAll('.opt').forEach((b,j)=>{b.classList.add('dis');if(j===q.c)b.classList.add('ok');if(j===i&&i!==q.c)b.classList.add('ko')});
+    showFeedback(i===q.c,q.fb);
+}
+
+function pickMatrix(i){
+    if(locked)return;locked=true;ans[cur]=i;const q=QS[cur];
+    document.querySelectorAll('.mx-cell').forEach((c,j)=>{c.classList.add('dis');if(j===q.c)c.classList.add('correct-highlight');});
+    const picked=document.getElementById('mx'+i);
+    if(i===q.c)picked.classList.add('sel-ok');
+    else picked.classList.add('sel-ko');
+    showFeedback(i===q.c,q.fb);
+}
+
+function showFeedback(ok,text){
+    const fb=document.getElementById('fb');
+    fb.className=ok?'fb fb-ok show':'fb fb-ko show';
+    fb.innerHTML=ok?`<strong>✓ Correct !</strong> ${text}`:`<strong>✗ Incorrect.</strong> ${text}`;
+    const nx=document.getElementById('nxt');nx.className='btn btn-sm nxt show';
+    nx.textContent=cur===TOTAL-1?'Voir mes résultats →':'Question suivante →';
+}
+
+function nextQ(){if(cur<TOTAL-1){cur++;renderQ();window.scrollTo({top:0,behavior:'smooth'})}else showResults()}
+
+// ============================================================
+//  RESULTS + PERSONALIZED ANALYSIS
+// ============================================================
+function showResults(){
+    show('s-res');
+
+    // Compute score: QCM/matrix = 1 if correct, batch = ratio (0-1)
+    let rawScore = 0;
+    ans.forEach((a, i) => {
+        const q = QS[i];
+        if (q.type === 'batch') rawScore += (typeof a === 'number' ? a : 0);
+        else rawScore += (a === q.c ? 1 : 0);
+    });
+    const score = Math.round(rawScore);
+    const pct = Math.round(rawScore / TOTAL * 100);
+
+    // Ring
+    const circ=2*Math.PI*74,ring=document.getElementById('ring');
+    ring.style.strokeDasharray=circ;ring.style.strokeDashoffset=circ;
+    setTimeout(()=>{ring.style.strokeDashoffset=circ-(circ*pct/100)},200);
+    document.getElementById('snum').textContent=score;
+
+    let t,s;
+    if(pct>=85){t="Excellent !";s=`${user.prenom}, vous maîtrisez parfaitement la matrice d'Eisenhower.`}
+    else if(pct>=65){t="Bon résultat !";s=`${user.prenom}, vous avez bien compris les principes avec quelques points à renforcer.`}
+    else if(pct>=40){t="Encourageant";s=`${user.prenom}, les bases sont là mais certaines notions méritent d'être revues.`}
+    else{t="À retravailler";s=`${user.prenom}, nous vous recommandons de revoir le module sur la matrice d'Eisenhower.`}
+    document.getElementById('rtitle').textContent=t;
+    document.getElementById('rsub').textContent=`Score : ${score}/${TOTAL} — ${pct}%`;
+
+    // Per-phase scores
+    const phScores={};
+    Object.entries(PHASES).forEach(([k,v])=>{
+        let tot=0,cor=0;
+        for(let i=v.range[0];i<=v.range[1];i++){
+            tot++;
+            const q=QS[i];
+            if(q.type==='batch') cor+=(typeof ans[i]==='number'?ans[i]:0);
+            else cor+=(ans[i]===q.c?1:0);
+        }
+        phScores[k]={total:tot,correct:Math.round(cor*10)/10,pct:Math.round(cor/tot*100),name:v.name};
+    });
+
+    // Build personalized analysis
+    const ana=document.getElementById('analysis');
+    let aHtml=`<h3>📊 Analyse personnalisée pour ${user.prenom}</h3>`;
+
+    Object.entries(phScores).forEach(([k,v])=>{
+        const icon=v.pct>=75?'✅':v.pct>=50?'🟡':'🔴';
+        const status=v.pct>=75?'Acquis':v.pct>=50?'En cours':'À renforcer';
+        aHtml+=`<div class="a-row"><div class="a-icon">${icon}</div><div><div class="a-title">${v.name} — ${v.pct}% — ${status}</div>`;
+
+        if(k==='P1'){
+            if(v.pct>=75) aHtml+=`<div class="a-desc">Vous comprenez bien les principes fondamentaux de la matrice : la différence entre urgent et important, et l'action à mener pour chaque quadrant.</div>`;
+            else if(v.pct>=50) aHtml+=`<div class="a-desc">Les bases sont comprises mais revoyez la distinction entre « urgent » et « important ». Rappel : urgent = réaction immédiate, important = contribue à vos objectifs à long terme.</div>`;
+            else aHtml+=`<div class="a-desc">Il est recommandé de revoir les 4 quadrants et leurs actions : Urgent+Important = faire, Important pas urgent = planifier, Urgent pas important = déléguer, Ni l'un ni l'autre = supprimer/limiter.</div>`;
+        }
+        if(k==='P2'){
+            if(v.pct>=75) aHtml+=`<div class="a-desc">Vous savez bien identifier dans quel quadrant se situe une tâche donnée. Vous distinguez correctement ce qui est urgent de ce qui est important.</div>`;
+            else if(v.pct>=50) aHtml+=`<div class="a-desc">Attention à ne pas confondre les quadrants 1 et 3 : une tâche peut être urgente sans être importante pour vos objectifs. Posez-vous la question : « Est-ce que cette tâche m'aide à atteindre MES objectifs ? »</div>`;
+            else aHtml+=`<div class="a-desc">La classification nécessite plus de pratique. Astuce : pour chaque tâche, posez-vous deux questions : 1) Dois-je agir maintenant ? (urgence) 2) Cela contribue-t-il à mes objectifs ? (importance)</div>`;
+        }
+        if(k==='P3'){
+            if(v.pct>=75) aHtml+=`<div class="a-desc">Vous savez positionner correctement des situations concrètes dans la matrice. Vous êtes prêt·e à l'utiliser au quotidien.</div>`;
+            else if(v.pct>=50) aHtml+=`<div class="a-desc">L'application pratique est en bonne voie. Entraînez-vous avec vos propres tâches quotidiennes : chaque matin, classez vos 5 tâches principales dans la matrice.</div>`;
+            else aHtml+=`<div class="a-desc">L'application concrète demande de l'entraînement. Conseil : dessinez la matrice sur papier et classez-y vos tâches de la journée chaque matin pendant une semaine.</div>`;
+        }
+        if(k==='P4'){
+            if(v.pct>=75) aHtml+=`<div class="a-desc">Bravo ! Vous répartissez correctement des séries de tâches entre les 4 quadrants. Vous avez une vision d'ensemble claire de la priorisation.</div>`;
+            else if(v.pct>=50) aHtml+=`<div class="a-desc">La répartition globale est comprise. Travaillez les nuances : distinguez bien ce qui est urgent POUR VOUS de ce qui est urgent pour quelqu'un d'autre (souvent du quadrant 3 à déléguer).</div>`;
+            else aHtml+=`<div class="a-desc">La répartition simultanée de plusieurs tâches est un exercice avancé. Reprenez chaque tâche individuellement et posez-vous les deux questions clés : « Est-ce urgent ? » et « Est-ce important pour mes objectifs ? »</div>`;
+        }
+        aHtml+=`</div></div>`;
+    });
+
+    aHtml+=`<div class="a-row" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--brd)"><div class="a-icon">💡</div><div><div class="a-title">Conseil pour la suite</div>`;
+    if(pct>=75) aHtml+=`<div class="a-desc">Continuez à appliquer la matrice au quotidien. L'objectif est de maximiser le temps passé sur les tâches importantes mais pas urgentes pour éviter qu'elles ne deviennent des urgences.</div>`;
+    else if(pct>=50) aHtml+=`<div class="a-desc">Pratiquez la matrice cette semaine : chaque matin, listez vos tâches et classez-les. Vous verrez que beaucoup de « fausses urgences » sont à déléguer ou supprimer.</div>`;
+    else aHtml+=`<div class="a-desc">Reprenez le guide de la matrice et les exercices vus en cours. La clé : toujours se poser les deux questions — « Est-ce urgent ? » et « Est-ce important pour MES objectifs ? »</div>`;
+    aHtml+=`</div></div>`;
+
+    ana.innerHTML=aHtml;
+
+    // Dashboard
+    const tb=document.getElementById('dtbody');tb.innerHTML='';
+    QS.forEach((q,i)=>{
+        if(q.type==='batch'){
+            const ratio=typeof ans[i]==='number'?ans[i]:0;
+            const nbOk=Math.round(ratio*q.tasks.length);
+            const ok=ratio===1;
+            tb.innerHTML+=`<tr><td>${i+1}</td><td style="max-width:280px">${q.q} (4 tâches à répartir)</td><td class="${ok?'t-ok':'t-ko'}">${nbOk}/${q.tasks.length} tâches correctes</td></tr>`;
+        } else {
+            const ok=ans[i]===q.c;
+            let yourAns='';
+            if(q.type==='qcm') yourAns=`${LT[ans[i]]}. ${q.o[ans[i]]}`;
+            else yourAns=MX_LABELS[ans[i]];
+            tb.innerHTML+=`<tr><td>${i+1}</td><td style="max-width:280px">${q.task||q.q}</td><td class="${ok?'t-ok':'t-ko'}">${ok?'✓':'✗'} ${yourAns}</td></tr>`;
+        }
+    });
+}
+
+// ============================================================
+//  SEND EMAIL (triggered by button click)
+// ============================================================
+function sendEmail(){
+    // Compute scores
+    let rawScore = 0;
+    ans.forEach((a, i) => {
+        const q = QS[i];
+        if (q.type === 'batch') rawScore += (typeof a === 'number' ? a : 0);
+        else rawScore += (a === q.c ? 1 : 0);
+    });
+    const score = Math.round(rawScore);
+    const pct = Math.round(rawScore / TOTAL * 100);
+    const phScores = {};
+    Object.entries(PHASES).forEach(([k,v])=>{
+        let tot=0,cor=0;
+        for(let i=v.range[0];i<=v.range[1];i++){
+            tot++;
+            const q=QS[i];
+            if(q.type==='batch') cor+=(typeof ans[i]==='number'?ans[i]:0);
+            else cor+=(ans[i]===q.c?1:0);
+        }
+        phScores[k]={total:tot,correct:Math.round(cor*10)/10,pct:Math.round(cor/tot*100),name:v.name};
+    });
+
+    const btn = document.getElementById('btn-send');
+    btn.disabled = true;
+    btn.innerHTML = '⏳ Envoi en cours…';
+
+    const sts=document.getElementById('sts');sts.className='sts show s-p';sts.textContent='⏳ Envoi des résultats au formateur…';
+    const d=new Date().toLocaleDateString('fr-FR')+' à '+new Date().toLocaleTimeString('fr-FR');
+
+    document.getElementById('f-subject').value=`📋 Quiz Eisenhower — ${user.prenom} ${user.nom} — ${pct}%`;
+    document.getElementById('f-stag').value=`${user.prenom} ${user.nom}`;
+    document.getElementById('f-date').value=d;
+    document.getElementById('f-score').value=`${score}/${TOTAL} — ${pct}%`;
+
+    let sec='';
+    Object.values(phScores).forEach(v=>{
+        const st=v.pct>=75?'Acquis':v.pct>=50?"En cours d'acquisition":'Non acquis';
+        sec+=`→ ${v.name} : ${v.correct}/${v.total} — ${v.pct}% — ${st}\n`;
+    });
+    document.getElementById('f-sec').value=sec;
+
+    // Personalized analysis text
+    let anaText=`Analyse pour ${user.prenom} ${user.nom} :\n\n`;
+    Object.entries(phScores).forEach(([k,v])=>{
+        anaText+=`${v.name}: ${v.correct}/${v.total} (${v.pct}%) — ${v.pct>=75?'Acquis':v.pct>=50?"En cours":"À renforcer"}\n`;
+    });
+    anaText+=`\nScore global: ${score}/${TOTAL} (${pct}%)\n`;
+    anaText+=pct>=75?'Maîtrise de la matrice acquise.':pct>=50?'Bases acquises, application pratique à consolider.':'Module à retravailler.';
+    document.getElementById('f-ana').value=anaText;
+
+    let det='';
+    QS.forEach((q,i)=>{
+        if(q.type==='batch'){
+            const ratio=typeof ans[i]==='number'?ans[i]:0;
+            const nbOk=Math.round(ratio*q.tasks.length);
+            det+=`Q${i+1} (répartition) : ${nbOk}/${q.tasks.length} tâches correctes\n`;
+        } else {
+            const ok=ans[i]===q.c?'✓':'✗';
+            if(q.type==='qcm') det+=`Q${i+1} ${ok} : ${LT[ans[i]]}. ${q.o[ans[i]]}\n`;
+            else det+=`Q${i+1} ${ok} : ${MX_LABELS[ans[i]]} (tâche: ${q.task})\n`;
+        }
+    });
+    document.getElementById('f-det').value=det;
+
+    try{
+        document.getElementById('hform').submit();
+        setTimeout(()=>{
+            sts.className='sts show s-ok';
+            sts.innerHTML=`✓ Résultats envoyés à <strong>r.fabbri@fjt-tarbes.fr</strong> le ${d}`;
+            btn.innerHTML='✓ Résultats envoyés';
+        },2500);
+    }
+    catch(e){
+        sts.className='sts show s-ko';
+        sts.textContent="✗ Erreur d'envoi. Signalez vos résultats au formateur.";
+        btn.disabled=false;
+        btn.innerHTML='Réessayer l\'envoi';
+    }
+}
+
+function toggleDash(){const d=document.getElementById('dash');d.style.display=d.style.display==='none'?'block':'none';if(d.style.display==='block')setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),100)}
+function restart(){document.getElementById('nom').value='';document.getElementById('prenom').value='';document.getElementById('dash').style.display='none';show('s-intro')}
+document.getElementById('prenom').addEventListener('keydown',e=>{if(e.key==='Enter')startQuiz()});
+document.getElementById('nom').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('prenom').focus()});
+</script>
+</body>
+</html>
